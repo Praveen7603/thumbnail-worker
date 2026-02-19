@@ -1,0 +1,25 @@
+# Base image with Node
+FROM node:20
+
+# Install FFmpeg and Python (needed for MoviePy if used)
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy rest of the code
+COPY . .
+
+# Create folders for uploads and thumbnails
+RUN mkdir -p uploads thumbnails
+
+# Start server (dynamic PORT for Railway)
+CMD ["node", "server.js"]
